@@ -1,0 +1,128 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(HouseChatApp());
+
+class HouseChatApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'House Resident Chat',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      home: ChatScreen(),
+    );
+  }
+}
+
+class Message {
+  final String sender;
+  final String text;
+  final DateTime timestamp;
+
+  Message({required this.sender, required this.text, required this.timestamp});
+}
+
+class ChatScreen extends StatefulWidget {
+  @override
+  _ChatScreenState createState() => _ChatScreenState();
+}
+
+class _ChatScreenState extends State<ChatScreen> {
+  final List<Message> _messages = [];
+  final TextEditingController _controller = TextEditingController();
+
+  final String _userName = 'Resident';
+
+  void _sendMessage() {
+    if (_controller.text.trim().isEmpty) return;
+
+    final message = Message(
+      sender: _userName,
+      text: _controller.text.trim(),
+      timestamp: DateTime.now(),
+    );
+
+    setState(() {
+      _messages.insert(0, message);
+    });
+    _controller.clear();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Resident Chat'),
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: ListView.builder(
+              reverse: true,
+              padding: EdgeInsets.all(8.0),
+              itemCount: _messages.length,
+              itemBuilder: (context, index) {
+                final message = _messages[index];
+                final isMe = message.sender == _userName;
+                return Container(
+                  margin: EdgeInsets.symmetric(vertical: 4.0),
+                  alignment:
+                      isMe ? Alignment.centerRight : Alignment.centerLeft,
+                  child: Column(
+                    crossAxisAlignment:
+                        isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        message.sender,
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: Colors.grey[600],
+                        ),
+                      ),
+                      Material(
+                        color:
+                            isMe ? Colors.blue[200] : Colors.grey[300],
+                        borderRadius: BorderRadius.circular(8.0),
+                        child: Padding(
+                          padding: EdgeInsets.all(10.0),
+                          child: Text(message.text),
+                        ),
+                      ),
+                      Text(
+                        "${message.timestamp.hour.toString().padLeft(2, '0')}:${message.timestamp.minute.toString().padLeft(2, '0')}",
+                        style:
+                            TextStyle(fontSize: 10, color: Colors.grey[600]),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+          Divider(height: 1),
+          Padding(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _controller,
+                    decoration:
+                        InputDecoration(hintText: 'Enter message...'),
+                    onSubmitted: (value) => _sendMessage(),
+                  ),
+                ),
+                IconButton(
+                  icon: Icon(Icons.send),
+                  onPressed: _sendMessage,
+                )
+              ],
+            ),
+          )
+        ],
+      ),
+    );
+  }
+}
